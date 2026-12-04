@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Information</title>
+
+    <style>
+        
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #164e63, #0284c7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(15px);
+    width: 100%;
+    max-width: 450px;
+    padding: 40px 30px;
+    border-radius: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+h1 {
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.95);
+    color: #1e293b;
+}
+
+input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+}
+
+button {
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    white-space: nowrap;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+#weather {
+    margin-top: 25px;
+    text-align: left;
+    animation: fadeIn 0.5s ease;
+}
+
+#weather h3 {
+    font-size: 20px;
+    color: white;
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+#weather p {
+    padding: 17px 20px;
+    border-radius: 14px;
+    margin-bottom: 13px;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: 0.3s;
+    background: rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+#weather p:hover {
+    transform: translateX(5px);
+    background: #ffffff;
+}
+
+#weather p:nth-of-type(1) {
+    border-left: 5px solid #ef4444;
+}
+
+#weather p:nth-of-type(2) {
+    border-left: 5px solid #3b82f6;
+}
+
+#weather p:nth-of-type(3) {
+    border-left: 5px solid #22c55e;
+}
+
+.status-msg {
+    text-align: center;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.95);
+    color: #334155;
+}
+
+.error-msg {
+    color: #dc2626;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 30px 20px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    button {
+        padding: 14px 15px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Weather Information</h1>
+
+        <div class="search-box">
+            <input type="text" id="city" placeholder="Enter a city name" onkeydown="if(event.key === 'Enter') GetData()">
+            <button onclick="GetData()">Get Data</button>
+        </div>
+
+        <div id="weather"></div>
+
+    </div>
+
+    <script>
+
+        function GetData() {
+
+            let place = document.getElementById("city").value;
+
+            if (place.trim() === "") {
+                alert("Please enter a city name");
+                return;
+            }
+
+            document.getElementById("weather").innerHTML = `<div class="status-msg">Loading weather data...</div>`;
+
+            fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`)
+
+            .then(response => response.json())
+
+            .then(data => {
+
+                if (!data.results || data.results.length === 0) {
+                    document.getElementById("weather").innerHTML = `<div class="status-msg error-msg">City not found</div>`;
+                    return;
+                }
+
+                let longitude = data.results[0].longitude;
+                let latitude = data.results[0].latitude;
+
+                weather_details(longitude, latitude);
+
+            })
+
+            .catch(error => {
+                console.log(error);
+                document.getElementById("weather").innerHTML = `<div class="status-msg error-msg">Failed to load data</div>`;
+            });
+        }
+
+
+        function weather_details(lo, la) {
+
+            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`)
+
+            .then(response => response.json())
+
+            .then(data => {
+
+                document.getElementById("weather").innerHTML = `
+
+                    <h3>Current Weather</h3>
+
+                    <p><span>Temperature</span> <span>${data.current.temperature_2m} °C</span></p>
+
+                    <p><span>Humidity</span> <span>${data.current.relative_humidity_2m} %</span></p>
+
+                    <p><span>Wind Speed</span> <span>${data.current.wind_speed_10m} km/h</span></p>
+
+                `;
+
+            })
+
+            .catch(error => {
+                console.log(error);
+                document.getElementById("weather").innerHTML = `<div class="status-msg error-msg">Failed to load weather details</div>`;
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>
